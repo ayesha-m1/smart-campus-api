@@ -1,7 +1,16 @@
 # Smart Campus API - Coursework Submission
 
 ## API Overview
-This REST API manages smart campus facilities including rooms and environmental sensors. Built with JAX-RS (Jersey) and in-memory data storage.
+
+This RESTful API provides a complete smart campus management system for rooms and environmental sensors, built exclusively with JAX-RS (Jersey) following REST architectural principles. The API maintains all data in-memory using thread-safe ConcurrentHashMap collections, ensuring no external database dependencies while supporting concurrent request handling. The service implements a versioned entry point at `/api/v1` with HATEOAS principles, returning discoverable resource links that guide client applications through available operations.
+
+The API implements five core functional areas as required by the coursework specification. Room management supports full CRUD operations with business logic that prevents deletion of rooms containing active sensors (returning HTTP 409 Conflict). Sensor management enforces referential integrity by validating room existence before sensor creation (returning HTTP 422 Unprocessable Entity for invalid references) and supports filtered retrieval via optional query parameters like `?type=CO2`. Historical readings are managed through a proper sub-resource locator pattern where `/sensors/{id}/readings` delegates to a dedicated SensorReadingResource class, maintaining the parent sensor's `currentValue` field with each new reading.
+
+Comprehensive error handling protects the API from information leakage through a global exception mapper that intercepts all unhandled exceptions and returns generic HTTP 500 responses without exposing Java stack traces. Specific business rule violations trigger custom exceptions mapped to appropriate HTTP status codes: 409 Conflict for room deletion with sensors, 422 Unprocessable Entity for missing room references, and 403 Forbidden for reading attempts on maintenance-mode sensors. A custom logging filter implements cross-cutting observability by capturing HTTP method, URI, and response status for every incoming request and outgoing response using `java.util.logging.Logger`, demonstrating separation of concerns in enterprise API design.
+
+
+
+########################################################################################################################################
 
 ## Setup Instructions
 
@@ -57,28 +66,8 @@ curl -X POST http://localhost:9000/api/v1/sensors \
   -H "Content-Type: application/json" \
   -d '{"id":"sensor2","type":"TEMP","status":"ACTIVE","currentValue":0,"roomId":"invalid"}'
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#############################################################################################################
+#############################################################################################################
 
 
 
